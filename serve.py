@@ -43,6 +43,23 @@ class AppHandler(SimpleHTTPRequestHandler):
         if any(part.startswith(".") for part in target.relative_to(root).parts):
             self.send_error(404, "File not found")
             return None
+        # The parent handler may serve an index file inside a directory.
+        # Apply the same resolved-path checks to that implicit file.
+        if target.is_dir():
+            for name in ("index.html", "index.htm"):
+                index = target / name
+                if index.is_file():
+                    try:
+                        resolved = index.resolve()
+                    except (OSError, RuntimeError, ValueError):
+                        self.send_error(404, "File not found")
+                        return None
+                    if not resolved.is_relative_to(root) or any(
+                        part.startswith(".") for part in resolved.relative_to(root).parts
+                    ):
+                        self.send_error(404, "File not found")
+                        return None
+                    break
         return super().send_head()
 
     def list_directory(self, path):
