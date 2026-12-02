@@ -37,8 +37,13 @@ function bindAuth(){
     msg.textContent = 'Signing in…';
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    msg.textContent = error ? error.message : 'Signed in.';
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      msg.textContent = error ? error.message : 'Signed in.';
+    } catch (error) {
+      console.error('CareerOS sign-in failed:', error);
+      msg.textContent = 'Unable to sign in right now. Check your connection and try again.';
+    }
   });
   document.getElementById('createAccount')?.addEventListener('click', async () => {
     const emailInput = document.getElementById('authEmail');
@@ -49,8 +54,13 @@ function bindAuth(){
       return;
     }
     msg.textContent = 'Creating account…';
-    const { error } = await supabase.auth.signUp({ email, password });
-    msg.textContent = error ? error.message : 'Account created. Check your email if Supabase asks you to confirm it.';
+    try {
+      const { error } = await supabase.auth.signUp({ email, password });
+      msg.textContent = error ? error.message : 'Account created. Check your email if Supabase asks you to confirm it.';
+    } catch (error) {
+      console.error('CareerOS account creation failed:', error);
+      msg.textContent = 'Unable to create an account right now. Check your connection and try again.';
+    }
   });
 }
 
