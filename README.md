@@ -78,7 +78,7 @@ CareerOS authenticates users with Supabase and stores each signed-in user's work
 
 ### Sync limitations and troubleshooting
 
-Workspace edits are saved to browser `localStorage` immediately, then sent to Supabase asynchronously. The current implementation does not queue or retry failed writes, and it logs sync failures to the browser developer console rather than showing an in-app warning. Avoid closing the tab immediately after important edits, and verify changes on another device before relying on them as backed up. If sync appears broken, check the browser console and confirm that the Supabase project is reachable and `db/schema.sql` has been applied.
+Workspace edits are saved to browser `localStorage` immediately, then sent to Supabase asynchronously. The current implementation skips cloud writes while another write is in progress, so rapid consecutive edits may remain only in the local cache until a later edit triggers another sync. It does not queue skipped writes or retry failed writes, and it logs sync failures to the browser developer console rather than showing an in-app warning. Avoid closing the tab immediately after important edits, and verify changes on another device before relying on them as backed up. If sync appears broken, check the browser console and confirm that the Supabase project is reachable and `db/schema.sql` has been applied.
 
 The app loads the remote workspace when signing in, which replaces the browser's cached workspace. Simultaneous edits from multiple devices are not merged; the latest successful whole-workspace write can overwrite another device's changes. For now, edit from one device at a time when possible.
 
