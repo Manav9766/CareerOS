@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Local Python virtual environments
+.venv/
+venv/
+
 # Python cache generated when running the local server
 __pycache__/
 *.py[cod]
