@@ -109,7 +109,17 @@ async function startApp(){
     logout.textContent = 'Sign out';
     logout.title = `Signed in as ${session.user.email}`;
     logout.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:999;padding:9px 12px;border-radius:10px;border:1px solid #313a49;background:#141a23;color:#dbe6ff;cursor:pointer;font:600 12px Inter,sans-serif';
-    logout.onclick = () => supabase.auth.signOut();
+    logout.onclick = async () => {
+      logout.disabled = true;
+      try {
+        const { error } = await supabase.auth.signOut();
+        if(error) throw error;
+      } catch(error) {
+        console.error('CareerOS sign-out failed:', error);
+        logout.textContent = 'Sign out failed — retry';
+        logout.disabled = false;
+      }
+    };
     document.body.appendChild(logout);
   } catch(err){
     console.error(err);
