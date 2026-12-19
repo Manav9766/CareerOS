@@ -128,8 +128,13 @@ async function startApp(){
   }
 }
 
-const { data } = await supabase.auth.getSession();
-session = data.session;
+try {
+  const { data, error } = await supabase.auth.getSession();
+  if(error) throw error;
+  session = data.session;
+} catch(error) {
+  console.error('CareerOS session lookup failed:', error);
+}
 
 supabase.auth.onAuthStateChange(async (_event, newSession) => {
   const hadSession = !!session;
