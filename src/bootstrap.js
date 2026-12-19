@@ -23,7 +23,7 @@ function authScreen(message=''){
           <button type="submit" style="padding:11px;border:0;border-radius:10px;background:#765df6;color:white;font-weight:700;cursor:pointer">Sign in</button>
           <button id="createAccount" type="button" style="padding:11px;border:1px solid #30394a;border-radius:10px;background:#171d27;color:white;font-weight:700;cursor:pointer">Create account</button>
         </div>
-        <div id="authMessage" style="min-height:20px;color:#a9b8d2;font-size:13px"></div>
+        <div id="authMessage" role="status" aria-live="polite" style="min-height:20px;color:#a9b8d2;font-size:13px"></div>
       </form>
     </section>
   </div>`;
