@@ -50,6 +50,28 @@ class AppHandlerTests(unittest.TestCase):
                 self.assertIn(b" 404 ", response.splitlines()[0])
                 self.assertNotIn(b"private", response)
 
+    def test_symlink_to_hidden_file_is_rejected(self):
+        link = self.root / "visible.txt"
+        try:
+            link.symlink_to(self.root / ".git" / "config")
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"Symlinks unavailable: {error}")
+        response = self.request("/visible.txt")
+        self.assertIn(b" 404 ", response.splitlines()[0])
+        self.assertNotIn(b"private", response)
+
+    def test_symlink_outside_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as outside:
+            secret = Path(outside) / "secret.txt"
+            secret.write_text("outside-secret", encoding="utf-8")
+            try:
+                (self.root / "external.txt").symlink_to(secret)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"Symlinks unavailable: {error}")
+            response = self.request("/external.txt")
+            self.assertIn(b" 404 ", response.splitlines()[0])
+            self.assertNotIn(b"outside-secret", response)
+
     def test_directory_listing_is_disabled(self):
         response = self.request("/assets/")
         self.assertIn(b" 404 ", response.splitlines()[0])
