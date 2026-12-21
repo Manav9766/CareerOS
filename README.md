@@ -68,6 +68,16 @@ Serve CareerOS over HTTP rather than opening `index.html` directly from the file
 
 Use `python serve.py` for local development: its handler disables directory listings and blocks direct requests for hidden paths such as `.git/`. A generic static server (including `python -m http.server`) does **not** provide these protections and may serve repository metadata or local files if their paths are known. If you choose another server, configure equivalent file-access restrictions and bind it to `127.0.0.1` so other devices cannot connect. The development server is not intended for production hosting.
 
+### Run regression tests
+
+From the repository root, run the local server regression suite:
+
+```bash
+python -m unittest test_serve -v
+```
+
+The tests use Python's standard library and temporary directories, without starting a listening server or contacting Supabase. Symlink tests are skipped on systems where symbolic links cannot be created.
+
 ### Supabase database setup
 
 Before signing in for the first time, apply `db/schema.sql` to the Supabase project used by `src/supabase.js` (for example, through the Supabase SQL Editor). The schema creates the `workspace_state` table used by the browser client and enables Row Level Security policies so authenticated users can access only their own workspace row.
