@@ -44,7 +44,12 @@ class AppHandlerTests(unittest.TestCase):
         self.assertTrue(response.endswith(b"CareerOS"))
 
     def test_hidden_paths_are_rejected(self):
-        for path in ("/.git/config", "/%2egit/config", "/%252egit/config"):
+        for path in (
+            "/.git/config",
+            "/%2egit/config",
+            "/%252egit/config",
+            "/%5c.git%5cconfig",
+        ):
             with self.subTest(path=path):
                 response = self.request(path)
                 self.assertIn(b" 404 ", response.splitlines()[0])
