@@ -43,6 +43,18 @@ class AppHandlerTests(unittest.TestCase):
         self.assertIn(b" 200 ", response.splitlines()[0])
         self.assertTrue(response.endswith(b"CareerOS"))
 
+    def test_missing_file_is_rejected(self):
+        response = self.request("/missing.txt")
+        self.assertIn(b" 404 ", response.splitlines()[0])
+
+    def test_nested_index_is_served(self):
+        (self.root / "assets" / "index.htm").write_text(
+            "Nested index", encoding="utf-8"
+        )
+        response = self.request("/assets/")
+        self.assertIn(b" 200 ", response.splitlines()[0])
+        self.assertTrue(response.endswith(b"Nested index"))
+
     def test_hidden_paths_are_rejected(self):
         for path in (
             "/.git/config",
